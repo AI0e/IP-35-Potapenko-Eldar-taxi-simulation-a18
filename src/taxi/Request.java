@@ -2,7 +2,6 @@ package taxi;
 
 final class Request {
     final int id;
-    int attempt = 1;
     double tFirst;
     double tAccepted;
     double tStarted;

@@ -3,10 +3,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 
-plt.rcParams["font.family"] = ["Times New Roman", "Liberation Serif", "DejaVu Serif"]
+plt.rcParams["font.family"] = ["Times New Roman", "DejaVu Serif"]
 LH = 0.46
-fig, ax = plt.subplots(figsize=(10.8, 8.4))
-ax.set_xlim(0, 21); ax.set_ylim(-2.4, 16.4); ax.set_aspect("equal"); ax.axis("off")
+fig, ax = plt.subplots(figsize=(10.8, 14.6))
+ax.set_xlim(0, 21.6); ax.set_ylim(0.3, 30.0); ax.set_aspect("equal"); ax.axis("off")
 boxes = {}
 
 def cls(name, x, ytop, w, attrs, meths, stereo=None, fs=7.9):
@@ -40,31 +40,41 @@ def edge(a, b, pts, label=None, lp=None, head="open", dashed=False):
         ax.text(lp[0], lp[1], label, fontsize=8, ha="center", va="center",
                 bbox=dict(fc="white", ec="none", pad=0.5), zorder=5)
 
-cls("Params", 0.3, 15.9, 5.3,
+cls("Params", 0.3, 29.4, 5.3,
     ["+operators: int", "+cars: int", "+queueMax: int", "+maxAttempts: int", "+arrivalMean: double",
      "+dialTime: double", "+retryPause: double", "+warmup: double", "+horizon: double", "+seed: long"],
     ["+copy(): Params"])
-cls("TaxiModel", 7.6, 15.9, 6.0,
-    ["-p: Params", "-rng: Rng", "-calendar: PriorityQueue<Event>", "-queue: ArrayDeque<Request>",
-     "-busyOps: int", "-busyCars: int"],
-    ["+run(): Results", "-handle(e: Event)", "-node1(r: Request)", "-node2(r: Request)", "-accept(r: Request)",
+cls("TaxiModel", 7.6, 29.4, 6.0,
+    ["-p: Params", "-rng: Rng", "-calendar: PriorityQueue<Event>", "-smo: Smo[]", "-fleet: Smo",
+     "-nd: int", "-t: double"],
+    ["+run(): Results", "-handle(e: Event)", "-serviceEnd(s: Smo, r: Request)",
+     "-branchBeforeDial(k: int, r: Request)", "-branchAfterDial(k: int, r: Request)",
+     "-toPauseOrLoss(k: int, r: Request)", "-state(): NetState", "-accept(r: Request)",
      "-startTrip(r: Request)", "-finishTrip(r: Request)", "-accumulate(to: double)"])
-cls("Request", 15.6, 15.9, 5.1,
-    ["~id: int", "~attempt: int", "~tFirst: double", "~tAccepted: double", "~tStarted: double",
+cls("Request", 15.3, 29.4, 5.8,
+    ["~id: int", "~tFirst: double", "~tAccepted: double", "~tStarted: double",
      "~tDelivered: double", "~driveMin: double", "~rideMin: double", "~rideKm: double"], [])
-cls("Event", 15.6, 9.4, 5.1, ["~time: double", "~tie: double", "~type: EventType", "~request: Request"],
+cls("Event", 15.3, 22.6, 5.8, ["~time: double", "~tie: double", "~type: EventType", "~smo: int", "~request: Request"],
     ["~compareTo(o: Event): int"], stereo="«record»")
-cls("EventType", 15.6, 4.6, 5.1, ["ARRIVAL", "DIAL_END", "PAUSE_END", "TRIP_END"], [], stereo="«enumeration»")
-cls("Rng", 0.3, 9.0, 5.3, ["-rnd: Random"],
-    ["+next(): double", "+unif(d, s: double): double", "+erlang(mean: double, k: int): double", "+discrete(prob: double[]): int"])
-cls("Results", 7.6, 6.4, 6.0,
+cls("EventType", 15.3, 16.6, 5.8, ["EXTERNAL_ARRIVAL", "SERVICE_END"], [], stereo="«enumeration»")
+cls("Experiments", 15.3, 7.0, 5.8, [],
+    ["+replicate(base: Params, runs: int): Results[]", "+seedFor(base: long, i: int): long", "+mean(a), std(a), halfWidth(a): double"])
+cls("Results", 15.3, 12.6, 5.8,
     ["+newCalls, accepted, completed, lost: int", "+meanTotal, meanWait, pLoss: double",
      "+utilOperators, utilCars: double", "+meanQueue, revenue, profitPerDay: double", "+violations: int",
      "+times: double[], log: List<String>"], [])
-cls("Experiments", 0.3, 4.3, 6.4, [],
-    ["+replicate(base: Params, runs: int): Results[]", "+seedFor(base: long, i: int): long", "+mean(a), std(a), halfWidth(a): double"])
-cls("Verification", 0.3, 0.4, 3.0, [], ["+main(args)"])
-cls("Main", 3.7, 0.4, 3.0, [], ["+main(args)"])
+cls("Verification", 15.3, 2.8, 2.7, [], ["+main(args)"])
+cls("Main", 3.3, 11.0, 2.4, [], ["+main(args)"])
+cls("Rng", 0.3, 22.7, 5.3, ["-rnd: Random"],
+    ["+next(): double", "+unif(d, s: double): double", "+erlang(mean: double, k: int): double", "+discrete(prob: double[]): int"])
+cls("Blocking", 0.3, 17.2, 5.3, [],
+    ["~b1(s: NetState): boolean", "~b2(s: NetState): boolean", "~b3(s: NetState): boolean", "~b4(s: NetState): boolean"])
+cls("Smo", 7.6, 17.9, 6.0,
+    ["~id: int", "~kind: Kind", "~name: String", "~devices: int", "~queueMax: int", "~busy: int",
+     "~queue: ArrayDeque<Request>"],
+    ["~hasFreeDevice(): boolean", "~queueLength(): int"])
+cls("Kind", 7.6, 10.4, 6.0, ["DIAL", "PAUSE", "FLEET"], [], stereo="«enumeration»")
+cls("NetState", 7.6, 5.8, 6.0, ["~kSum: int", "~channels: int", "~l8: int", "~l8Max: int"], [], stereo="«record»")
 
 def right(n): x, y, w, h = boxes[n]; return x + w
 def left(n): return boxes[n][0]
@@ -72,15 +82,21 @@ def top(n): x, y, w, h = boxes[n]; return y + h
 def bot(n): return boxes[n][1]
 def cx(n): x, y, w, h = boxes[n]; return x + w / 2
 
-edge("TaxiModel", "Params", [(left("TaxiModel"), 14.4), (right("Params"), 14.4)], "p", (6.6, 14.65))
-edge("TaxiModel", "Rng", [(left("TaxiModel"), 8.3), (right("Rng"), 8.3)], "rng", (6.6, 8.55))
-edge("TaxiModel", "Request", [(right("TaxiModel"), 14.4), (left("Request"), 14.4)], "queue", (14.6, 14.65))
-edge("TaxiModel", "Event", [(right("TaxiModel"), 11.0), (left("Event"), 8.4)], "calendar", (14.6, 9.9))
-edge("Event", "Request", [(cx("Event") + 1.2, top("Event")), (cx("Event") + 1.2, bot("Request"))], "request", (20.0, 9.9))
-edge("Event", "EventType", [(cx("Event") - 1.2, bot("Event")), (cx("Event") - 1.2, top("EventType"))], "type", (cx("Event") - 2.0, 5.1))
-edge("TaxiModel", "Results", [(cx("TaxiModel"), bot("TaxiModel")), (cx("TaxiModel"), top("Results"))], "«create»", (cx("TaxiModel"), 7.05), dashed=True)
-edge("Experiments", "TaxiModel", [(right("Experiments"), 3.4), (6.95, 3.4), (6.95, 10.4), (left("TaxiModel"), 10.4)], None, None)
-edge("Verification", "Experiments", [(1.8, top("Verification")), (1.8, bot("Experiments"))], None, None)
-edge("Main", "TaxiModel", [(right("Main"), 0.0), (7.25, 0.0), (7.25, 11.0), (left("TaxiModel"), 11.0)], None, None)
+tb = bot("TaxiModel")
+edge("TaxiModel", "Params", [(left("TaxiModel"), 27.8), (right("Params"), 27.8)], "p", (6.6, 28.05))
+edge("TaxiModel", "Rng", [(left("TaxiModel"), 21.8), (right("Rng"), 21.8)], "rng", (6.6, 22.05))
+edge("TaxiModel", "Request", [(right("TaxiModel"), 27.8), (left("Request"), 27.8)], "запити", (14.45, 28.05))
+edge("TaxiModel", "Event", [(right("TaxiModel"), 22.0), (left("Event"), 22.0)], "calendar", (14.45, 22.25))
+edge("Event", "Request", [(cx("Event") + 1.2, top("Event")), (cx("Event") + 1.2, bot("Request"))], "request", (20.2, 23.5))
+edge("Event", "EventType", [(cx("Event") - 1.2, bot("Event")), (cx("Event") - 1.2, top("EventType"))], "type", (cx("Event") - 2.0, 17.3))
+edge("TaxiModel", "Smo", [(cx("TaxiModel"), tb), (cx("TaxiModel"), top("Smo"))], "smo[1..8], fleet", (cx("TaxiModel") + 0.0, (tb + top("Smo")) / 2))
+edge("Smo", "Kind", [(cx("Smo"), bot("Smo")), (cx("Smo"), top("Kind"))], "kind", (cx("Smo") + 0.6, 11.4))
+edge("TaxiModel", "Blocking", [(left("TaxiModel"), tb + 0.5), (6.4, tb + 0.5), (6.4, 15.6), (right("Blocking"), 15.6)], "«use»", (6.4, 17.5), dashed=True)
+edge("Blocking", "NetState", [(cx("Blocking"), bot("Blocking")), (cx("Blocking"), 4.4), (left("NetState"), 4.4)], "«use»", (cx("Blocking"), 9.0), dashed=True)
+edge("TaxiModel", "NetState", [(right("TaxiModel"), tb + 0.2), (14.0, tb + 0.2), (14.0, 3.4), (right("NetState"), 3.4)], "state()", (14.0, 11.0), dashed=True)
+edge("TaxiModel", "Results", [(right("TaxiModel"), tb + 1.0), (14.7, tb + 1.0), (14.7, 10.0), (left("Results"), 10.0)], "«create»", (14.7, 15.0), dashed=True)
+edge("Main", "TaxiModel", [(right("Main"), 10.1), (6.9, 10.1), (6.9, tb + 0.2), (left("TaxiModel"), tb + 0.2)], None, None)
+edge("Experiments", "TaxiModel", [(left("Experiments"), 5.6), (14.35, 5.6), (14.35, tb + 0.6), (right("TaxiModel"), tb + 0.6)], None, None)
+edge("Verification", "Experiments", [(cx("Verification"), top("Verification")), (cx("Verification"), bot("Experiments"))], None, None)
 fig.savefig("figures/rys_3_1_uml.png", dpi=220, bbox_inches="tight", facecolor="white")
-print("ok")
+print("ok", tb)

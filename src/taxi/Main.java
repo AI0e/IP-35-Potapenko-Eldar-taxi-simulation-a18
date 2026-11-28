@@ -16,7 +16,7 @@ public final class Main {
             p.seed = 7;
             p.logLimit = 60;
             Results r = new TaxiModel(p).run();
-            System.out.println("  Час, хв    Подія      Запит  K1   L3   K3   Зміна стану");
+            System.out.println("  Час, хв    Подія   Запит  KΣ   L8   K8   Зміна стану");
             r.log.forEach(System.out::println);
             return;
         }

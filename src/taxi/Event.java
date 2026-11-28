@@ -1,9 +1,10 @@
 package taxi;
 
-record Event(double time, double tie, EventType type, Request request) implements Comparable<Event> {
+record Event(double time, double tie, EventType type, int smo, Request request) implements Comparable<Event> {
 
     enum EventType {
-        ARRIVAL, DIAL_END, PAUSE_END, TRIP_END
+        EXTERNAL_ARRIVAL,
+        SERVICE_END
     }
 
     @Override

@@ -10,14 +10,27 @@ def simulate(K, M, seed, warm=240.0, T=1440.0, qmax=10, tries=4, dial=0.5, pause
             c += p
             if r < c: return d
         return dist[-1]
+
+    nd = tries
+    FLEET = 2 * nd
+    busy = {k: 0 for k in range(1, FLEET + 1)}
+    queue = []
+
+    def k_sum():
+        return sum(busy[k] for k in range(1, nd + 1))
+
+    def B1(): return k_sum() == K
+    def B2(): return k_sum() < K
+    def B3(): return len(queue) >= qmax
+    def B4(): return len(queue) < qmax
+
     end = warm + T
     ev, seq = [], 0
-    def push(t, kind, c=None):
+    def push(t, kind, smo=0, c=None):
         nonlocal seq
         seq += 1
-        heapq.heappush(ev, (t, seq, kind, c))
-    ops = cars = 0
-    queue = []
+        heapq.heappush(ev, (t, seq, kind, smo, c))
+
     calls = {}
     cid = 0
     last = 0.0
@@ -30,53 +43,58 @@ def simulate(K, M, seed, warm=240.0, T=1440.0, qmax=10, tries=4, dial=0.5, pause
         nonlocal last
         a, b = max(last, warm), min(now, end)
         if b > a:
-            area[0] += ops * (b - a); area[1] += cars * (b - a); area[2] += len(queue) * (b - a)
+            area[0] += k_sum() * (b - a); area[1] += busy[FLEET] * (b - a); area[2] += len(queue) * (b - a)
         last = now
 
-    def attempt(c, now):
-        nonlocal ops, lost
-        if ops < K:
-            ops += 1
-            push(now + dial, "dial_end", c)
-        elif calls[c][0] < tries:
-            push(now + pause, "retry", c)
+    def to_pause_or_loss(k, c, now):
+        nonlocal lost
+        if k < nd:
+            busy[nd + k] += 1
+            push(now + pause, "end", nd + k, c)
         else:
             if now >= warm: lost += 1
 
+    def branch_before_dial(k, c, now):
+        if not B1():
+            busy[k] += 1
+            push(now + dial, "end", k, c)
+        else:
+            to_pause_or_loss(k, c, now)
+
+    def branch_after_dial(k, c, now):
+        if not B3():
+            calls[c][0] = now
+            if busy[FLEET] < M: start_trip(c, now)
+            else: queue.append(c)
+        else:
+            to_pause_or_loss(k, c, now)
+
     def start_trip(c, now):
-        nonlocal cars
-        cars += 1
+        busy[FLEET] += 1
         d = pick(); v1 = 30 + 10 * rnd.random()
         tp = 30 + 20 * rnd.random(); v2 = 30 + 10 * rnd.random()
-        calls[c][2] = v2 * tp / 60.0
-        push(now + 60.0 * d / v1 + tp, "trip_end", c)
+        calls[c][1] = v2 * tp / 60.0
+        push(now + 60.0 * d / v1 + tp, "end", FLEET, c)
 
     while ev and ev[0][0] <= end:
-        now, _, kind, c = heapq.heappop(ev)
+        now, _, kind, smo, c = heapq.heappop(ev)
         integrate(now)
         if kind == "arrival":
             push(now - 1.5 * math.log(U() * U()), "arrival")
             cid += 1
-            calls[cid] = [1, 0.0, 0.0]
+            calls[cid] = [0.0, 0.0]
             if now >= warm: new += 1
-            attempt(cid, now)
-        elif kind == "retry":
-            calls[c][0] += 1
-            attempt(c, now)
-        elif kind == "dial_end":
-            ops -= 1
-            if len(queue) < qmax:
-                calls[c][1] = now
-                if cars < M: start_trip(c, now)
-                else: queue.append(c)
-            elif calls[c][0] < tries:
-                push(now + pause, "retry", c)
-            else:
-                if now >= warm: lost += 1
+            branch_before_dial(1, cid, now)
+        elif smo <= nd:
+            busy[smo] -= 1
+            branch_after_dial(smo, c, now)
+        elif smo < FLEET:
+            busy[smo] -= 1
+            branch_before_dial(smo - nd + 1, c, now)
         else:
-            cars -= 1
+            busy[FLEET] -= 1
             if now >= warm:
-                done += 1; sumT += now - calls[c][1]; rev += 20 + 3 * calls[c][2]
+                done += 1; sumT += now - calls[c][0]; rev += 20 + 3 * calls[c][1]
             if queue: start_trip(queue.pop(0), now)
     integrate(end)
     return dict(T=sumT / done, loss=lost / new, uops=area[0] / (K * T), done=done, profit=rev * 1440 / T - 1000 * (K + M))
@@ -86,8 +104,17 @@ def mean_se(v):
     s = math.sqrt(sum((x - m) ** 2 for x in v) / (len(v) - 1))
     return m, s / math.sqrt(len(v))
 
+class _Tee:
+    def __init__(self, *streams): self.streams = streams
+    def write(self, s):
+        for st in self.streams: st.write(s)
+    def flush(self):
+        for st in self.streams: st.flush()
+
 if __name__ == "__main__":
     R = sys.argv[1] if len(sys.argv) > 1 else "results"
+    if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdout = _Tee(sys.stdout, open(os.path.join(R, "independent_check.txt"), "w", encoding="utf-8"))
     ref = list(csv.DictReader(open(os.path.join(R, "proposals.csv"), encoding="utf-8")))
     runs = 400
     print(f"Незалежна реалізація (Python), {runs} прогонів на варіант; порівняння з Java (1280 прогонів)")
