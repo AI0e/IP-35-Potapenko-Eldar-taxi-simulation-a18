@@ -1,10 +1,17 @@
 package taxi;
 
-record Event(double time, double tie, EventType type, int smo, Request request) implements Comparable<Event> {
+public record Event(
+        double time,
+        double tie,
+        NetworkElement element,
+        Request request) implements Comparable<Event> {
 
-    enum EventType {
-        EXTERNAL_ARRIVAL,
-        SERVICE_END
+    public void execute() {
+        element.outAct(request, time);
+    }
+
+    public String sourceLabel() {
+        return element.id() == 0 ? "ЗОВНІ" : "СМО" + element.id();
     }
 
     @Override

@@ -3,128 +3,32 @@
   "configurations": [
     {
       "type": "java",
-      "name": "Main: базовий прогін",
+      "name": "Run All Coursework",
+      "request": "launch",
+      "mainClass": "taxi.RunAll"
+    },
+    {
+      "type": "java",
+      "name": "1. Verification",
+      "request": "launch",
+      "mainClass": "taxi.Verification"
+    },
+    {
+      "type": "java",
+      "name": "2. Protocol Log",
       "request": "launch",
       "mainClass": "taxi.Main",
-      "cwd": "${workspaceFolder}",
-      "console": "internalConsole"
-    },
-    {
-      "type": "java",
-      "name": "Main: протокол подій → results/event_log.txt",
-      "request": "launch",
-      "mainClass": "taxi.Main",
-      "cwd": "${workspaceFolder}",
-      "console": "internalConsole",
       "args": [
-        "log",
-        "results/event_log.txt"
+        "log"
       ]
     },
     {
       "type": "java",
-      "name": "Verification → results/verification.txt",
-      "request": "launch",
-      "mainClass": "taxi.Verification",
-      "cwd": "${workspaceFolder}",
-      "console": "internalConsole",
-      "args": [
-        "results/verification.txt"
-      ]
-    },
-    {
-      "type": "java",
-      "name": "Study: transient (4.2)",
+      "name": "3. Study (proposals)",
       "request": "launch",
       "mainClass": "taxi.Study",
-      "cwd": "${workspaceFolder}",
-      "console": "internalConsole",
-      "args": [
-        "transient",
-        "results"
-      ]
-    },
-    {
-      "type": "java",
-      "name": "Study: pilot (4.3)",
-      "request": "launch",
-      "mainClass": "taxi.Study",
-      "cwd": "${workspaceFolder}",
-      "console": "internalConsole",
-      "args": [
-        "pilot",
-        "results"
-      ]
-    },
-    {
-      "type": "java",
-      "name": "Study: task1 (4.4)",
-      "request": "launch",
-      "mainClass": "taxi.Study",
-      "cwd": "${workspaceFolder}",
-      "console": "internalConsole",
-      "args": [
-        "task1",
-        "results"
-      ]
-    },
-    {
-      "type": "java",
-      "name": "Study: task2 (4.5)",
-      "request": "launch",
-      "mainClass": "taxi.Study",
-      "cwd": "${workspaceFolder}",
-      "console": "internalConsole",
-      "args": [
-        "task2",
-        "results"
-      ]
-    },
-    {
-      "type": "java",
-      "name": "Study: task3 (4.6)",
-      "request": "launch",
-      "mainClass": "taxi.Study",
-      "cwd": "${workspaceFolder}",
-      "console": "internalConsole",
-      "args": [
-        "task3",
-        "results"
-      ]
-    },
-    {
-      "type": "java",
-      "name": "Study: refine (4.6)",
-      "request": "launch",
-      "mainClass": "taxi.Study",
-      "cwd": "${workspaceFolder}",
-      "console": "internalConsole",
-      "args": [
-        "refine",
-        "results"
-      ]
-    },
-    {
-      "type": "java",
-      "name": "Study: proposals (5.2)",
-      "request": "launch",
-      "mainClass": "taxi.Study",
-      "cwd": "${workspaceFolder}",
-      "console": "internalConsole",
       "args": [
         "proposals",
-        "results"
-      ]
-    },
-    {
-      "type": "java",
-      "name": "Study: sensitivity",
-      "request": "launch",
-      "mainClass": "taxi.Study",
-      "cwd": "${workspaceFolder}",
-      "console": "internalConsole",
-      "args": [
-        "sensitivity",
         "results"
       ]
     }
